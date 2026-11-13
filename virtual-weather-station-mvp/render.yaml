@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: aeris-weather-station
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: AUTO_SIMULATE
+        value: "true"
+      - key: SIM_INTERVAL_SECONDS
+        value: "5"
+      - key: BOOTSTRAP_POINTS
+        value: "48"
+      - key: DB_PATH
+        value: "/tmp/weather.sqlite3"
+      - key: DEMO_CONTROL_KEY
+        generateValue: true
+      - key: INGEST_API_KEY
+        generateValue: true

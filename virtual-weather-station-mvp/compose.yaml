@@ -1,0 +1,42 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  weather-station:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AUTO_SIMULATE: "false"
+      MQTT_ENABLED: "true"
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      SIM_INTERVAL_SECONDS: "2"
+      BOOTSTRAP_POINTS: "0"
+      DB_PATH: "/service/data/weather.sqlite3"
+      DEMO_CONTROL_KEY: "demo-local-only"
+      INGEST_API_KEY: "ingest-local-only"
+    volumes:
+      - station-data:/service/data
+    depends_on:
+      - broker
+    restart: unless-stopped
+
+  virtual-sensor:
+    build: .
+    command: ["python", "mqtt_publisher.py"]
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      SIM_INTERVAL_SECONDS: "2"
+    depends_on:
+      - broker
+    restart: unless-stopped
+
+volumes:
+  station-data:
